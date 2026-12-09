@@ -5,8 +5,10 @@ resource "kubernetes_secret_v1" "ecr-token-refresher-configs" {
     namespace = local.namespace
   }
   data = {
-    aws_access_key_id     = each.value["awsKey"]
-    aws_access_secret_key = each.value["awsSecret"]
+    aws_access_key_id     = lookup(each.value, "awsKey", "")
+    aws_access_secret_key = lookup(each.value, "awsSecret", "")
+    aws_role_arn          = lookup(each.value, "awsRoleArn", "")
+    aws_external_id       = lookup(each.value, "awsExternalId", "")
     aws_account           = each.value["awsAccountId"]
     aws_region            = each.value["awsRegion"]
     registry_url          = each.value["uri"]
@@ -54,7 +56,7 @@ resource "kubernetes_cron_job_v1" "ecr-token-refresher-cron" {
                 value_from {
                   secret_key_ref {
                     key  = "aws_account"
-                    name = "ecr-tkn-renewer-${local.name}-${each.key}"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
                   }
                 }
               }
@@ -63,7 +65,7 @@ resource "kubernetes_cron_job_v1" "ecr-token-refresher-cron" {
                 value_from {
                   secret_key_ref {
                     key  = "aws_access_key_id"
-                    name = "ecr-tkn-renewer-${local.name}-${each.key}"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
                   }
                 }
               }
@@ -72,7 +74,25 @@ resource "kubernetes_cron_job_v1" "ecr-token-refresher-cron" {
                 value_from {
                   secret_key_ref {
                     key  = "aws_access_secret_key"
-                    name = "ecr-tkn-renewer-${local.name}-${each.key}"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
+                  }
+                }
+              }
+              env {
+                name = "AWS_ROLE_ARN"
+                value_from {
+                  secret_key_ref {
+                    key  = "aws_role_arn"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
+                  }
+                }
+              }
+              env {
+                name = "AWS_EXTERNAL_ID"
+                value_from {
+                  secret_key_ref {
+                    key  = "aws_external_id"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
                   }
                 }
               }
@@ -81,7 +101,7 @@ resource "kubernetes_cron_job_v1" "ecr-token-refresher-cron" {
                 value_from {
                   secret_key_ref {
                     key  = "aws_region"
-                    name = "ecr-tkn-renewer-${local.name}-${each.key}"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
                   }
                 }
               }
@@ -90,7 +110,7 @@ resource "kubernetes_cron_job_v1" "ecr-token-refresher-cron" {
                 value_from {
                   secret_key_ref {
                     key  = "secret_name"
-                    name = "ecr-tkn-renewer-${local.name}-${each.key}"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
                   }
                 }
               }
@@ -99,7 +119,7 @@ resource "kubernetes_cron_job_v1" "ecr-token-refresher-cron" {
                 value_from {
                   secret_key_ref {
                     key  = "registry_url"
-                    name = "ecr-tkn-renewer-${local.name}-${each.key}"
+                    name = kubernetes_secret_v1.ecr-token-refresher-configs[each.key].metadata[0].name
                   }
                 }
               }
