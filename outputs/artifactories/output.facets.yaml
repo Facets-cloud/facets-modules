@@ -5,12 +5,17 @@ out:
   description: Artifactories Attributes
   properties:
     attributes:
-      registry_secrets_list:
-        required: true
-        type: array
-        description: The List of Container Registry k8s secrets
-      registry_secret_objects:
-        required: true
-        type: object
-        description: "The Map of Container Registry k8s secrets. Eg: {<container_registry_name>: [{\"name\": \"<k8s_secret_name>\"}]}"
+      type: object
+      required:
+        - registry_secrets_list
+        - registry_secret_objects
+      properties:
+        registry_secrets_list:
+          type: array
+          description: The List of Container Registry k8s secrets
+        registry_secret_objects:
+          type: object
+          description: "The Map of Container Registry k8s secrets. Eg: {<container_registry_name>: [{\"name\": \"<k8s_secret_name>\"}]}"
     interfaces:
+      type: object
+      properties: {}
