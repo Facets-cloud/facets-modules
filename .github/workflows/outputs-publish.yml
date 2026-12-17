@@ -44,7 +44,7 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
         with:
-          role-to-assume: arn:aws:iam::313496281593:role/gha-facets-modules
+          role-to-assume: ${{ vars.AWS_OIDC_ROLE_ARN }}
           aws-region: us-east-1
 
       - name: Generate Output Trees
