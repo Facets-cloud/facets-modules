@@ -11,7 +11,12 @@ concurrency:
 
 jobs:
   publish:
+    # Never run with OIDC from forks; the role trust policy also pins this repo.
+    if: github.repository == 'Facets-cloud/facets-modules'
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - name: Set BRANCH_NAME variable
@@ -28,10 +33,14 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r .github/workflows/innersourcing/requirements.txt
 
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
+        with:
+          role-to-assume: arn:aws:iam::313496281593:role/gha-facets-modules
+          aws-region: us-east-1
+
       - name: Generate Module Zips
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           S3_BUCKET_NAME: ${{ vars.FACETS_MODULES_BUCKET_NAME }}
         run: .venv/bin/python .github/workflows/innersourcing/zip_modules.py
 

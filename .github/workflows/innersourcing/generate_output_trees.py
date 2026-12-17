@@ -196,10 +196,7 @@ def main():
     # Initialize S3 client if not in dry run mode
     s3_client = None
     if not dry_run:
-        session = Session(
-            aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-            aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY')
-        )
+        session = Session()
         s3_client = session.client('s3')
     
     # Phase 2: Process files and generate/upload output trees
