@@ -15,11 +15,8 @@ os.makedirs(zip_root_dir, exist_ok=True)
 def upload_to_s3(file_path, s3_client, bucket_name, s3_key):
     s3_client.upload_file(file_path, bucket_name, s3_key)
 
-# Create a boto3 S3 client using environment variables for credentials
-session = Session(
-    aws_access_key_id=os.environ.get('AWS_ACCESS_KEY_ID'),
-    aws_secret_access_key=os.environ.get('AWS_SECRET_ACCESS_KEY')
-)
+# Create a boto3 S3 client using the default credential chain (OIDC role in CI)
+session = Session()
 s3_client = session.client('s3')
 
 # Function to find all facets.yaml files recursively
