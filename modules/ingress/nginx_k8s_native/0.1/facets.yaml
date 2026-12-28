@@ -23,6 +23,12 @@ spec:
       type: boolean
       title: Private
       description: Set load balancer as private
+    disable_base_domain:
+      type: boolean
+      title: Disable Base Domain
+      description: Disable automatic creation of the Facets base domain for this ingress.
+        Set only when launching a new environment, and add at least one custom domain
+      default: false
     domains:
       title: Domains
       description: Map of domain key to rules
@@ -149,7 +155,7 @@ spec:
       title: Force SSL Redirection
       description: Force HTTP to HTTPS redirection
   required: ["private", "rules", "force_ssl_redirection"]
-  x-ui-order: ["basic_auth", "grpc", "private", "domains", "rules", "force_ssl_redirection"]
+  x-ui-order: ["basic_auth", "grpc", "private", "disable_base_domain", "domains", "rules", "force_ssl_redirection"]
 sample:
   kind: ingress
   flavor: nginx_k8s_native
