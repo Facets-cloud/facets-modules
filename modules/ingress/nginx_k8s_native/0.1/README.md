@@ -15,6 +15,11 @@ You can configure the following parameters under the `spec` block:
 - **`private`**:  
   Set whether the ingress should be internal (private) or exposed to the internet.
 
+- **`disable_base_domain`**:  
+  Skip the auto-generated Facets base domain: its DNS records and its routes. Default `false`.  
+  Use it only for new environments. Turning it on where the base domain records already exist fails the plan, because they are protected from deletion.  
+  Set at least one entry in `domains`, otherwise the ingress has no routes.
+
 - **`basic_auth`**:  
   Enable or disable basic authentication globally.
 
